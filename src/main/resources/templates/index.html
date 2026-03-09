@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Candidate Portal | Resume Optimizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; p: 0; }
+            .print-container { box-shadow: none !important; border: 1px solid #eee !important; color: black !important; }
+            .bg-slate-900 { background-color: #f8fafc !important; color: black !important; }
+            .text-white { color: black !important; }
+            .bg-white\/5 { background-color: #fff !important; border: 1px solid #ddd !important; color: #333 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-6 md:p-12 font-sans">
+<div class="max-w-4xl mx-auto">
+    <a href="/" class="no-print text-[10px] font-black text-slate-400 uppercase tracking-widest mb-10 block"><i class="fas fa-arrow-left mr-2"></i> Role Selection</a>
+
+    <div class="no-print bg-white p-12 rounded-[3.5rem] shadow-2xl border border-slate-100 mb-12">
+        <h1 class="text-3xl font-black italic mb-2 text-slate-900">Check Your <span class="text-blue-600">Perfection.</span></h1>
+        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-10 italic">Analyze your match against the job description</p>
+
+        <form th:action="@{/candidate-analyze}" method="post" enctype="multipart/form-data" class="space-y-8">
+            <textarea name="jobDescription" rows="4" required class="w-full p-8 bg-slate-50 border-none rounded-[2rem] focus:ring-2 focus:ring-blue-500 outline-none italic text-slate-600 shadow-inner" placeholder="Paste JD here..."></textarea>
+            <input type="file" name="resumeFile" required class="w-full text-xs text-slate-500" />
+            <button type="submit" class="w-full bg-blue-600 text-white py-6 rounded-[2rem] font-black text-xs uppercase tracking-widest hover:bg-slate-900 transition shadow-xl shadow-blue-200">Analyze Now <i class="fas fa-magic ml-2"></i></button>
+        </form>
+    </div>
+
+    <div th:if="${candidateScore != null}" class="print-container bg-slate-900 p-12 rounded-[3.5rem] shadow-2xl text-white">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h2 class="text-2xl font-black italic">Your Match <span class="text-blue-400">Score</span></h2>
+
+                <div class="flex gap-3 mt-4 no-print">
+                    <form th:action="@{/download-analysis}" method="post">
+                        <input type="hidden" name="score" th:value="${candidateScore}">
+                        <input type="hidden" name="feedback" th:value="${candidateFeedback}">
+                        <button type="submit" class="bg-white/10 hover:bg-white/20 text-white border border-white/10 px-5 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition flex items-center gap-2">
+                            <i class="fas fa-file-download text-blue-400"></i> Save TXT
+                        </button>
+                    </form>
+
+                    <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition flex items-center gap-2">
+                        <i class="fas fa-print"></i> Print PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-blue-600 px-10 py-6 rounded-[2rem] text-center border border-blue-400 shadow-lg shadow-blue-500/20">
+                <div class="text-4xl font-black italic" th:text="${candidateScore + '%'}"></div>
+            </div>
+        </div>
+
+        <div class="bg-white/5 border border-white/10 p-10 rounded-[2.5rem] italic text-slate-300 text-sm leading-relaxed whitespace-pre-line shadow-inner" th:text="${candidateFeedback}"></div>
+        <p class="no-print text-center text-slate-500 text-[10px] font-black uppercase tracking-widest mt-10 tracking-widest">Note: Your profile has been shared with the recruitment team.</p>
+    </div>
+</div>
+</body>
+</html>
